@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RB-LMS | Role-Based Learning Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="blob-bg"></div>
+    <div class="blob-bg blob-2"></div>
+
+    <!-- Navigation -->
+    <nav class="glass-nav" id="mainNav" style="display: none;">
+        <div class="nav-brand">RB-LMS</div>
+        <div class="nav-user">
+            <span id="userNameDisplay"></span>
+            <span class="role-badge" id="userRoleBadge"></span>
+            <button onclick="logout()" class="btn-outline">Logout</button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Login View -->
+        <section id="loginView" class="view active-view">
+            <div class="glass-card login-card">
+                <h2>Welcome to RB-LMS</h2>
+                <p>Sign in to access your portal</p>
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" value="admin@rblms.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="password" value="admin123" required>
+                    </div>
+                    <button type="submit" class="btn-primary w-100">Login</button>
+                    <div id="loginError" class="error-msg"></div>
+                </form>
+                <div class="test-creds">
+                    <small>Test Accounts: admin@rblms.com (Admin) | smith@rblms.com (Instructor) | john@rblms.com (Student)</small>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin View -->
+        <section id="adminView" class="view" style="display: none;">
+            <div class="dashboard-header">
+                <h1>Administrator Dashboard</h1>
+                <p>Manage users, roles, and system configuration</p>
+            </div>
+            
+            <!-- Two full-width tables stacked -->
+            <div class="admin-layout">
+                <!-- Row 1: Users table + Course Approvals side by side -->
+                <div class="admin-row-two">
+                    <!-- User Mgmt -->
+                    <div class="glass-card">
+                        <h3>System Users (Roles Mapping)</h3>
+                        <table class="data-table admin-users-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:40px">ID</th>
+                                    <th style="width:140px">Name</th>
+                                    <th>Email</th>
+                                    <th style="width:110px">Role</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUsersTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Course Approval -->
+                    <div class="glass-card">
+                        <h3>Course Approvals</h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th style="width:100px">Instructor</th>
+                                    <th style="width:90px">Status</th>
+                                    <th style="width:110px">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminCoursesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Row 2: Global Activity Logs full-width -->
+                <div class="glass-card">
+                    <h3>Global Activity Logs</h3>
+                    <p class="subtitle">Live tracking of user actions across the system</p>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width:140px">Time</th>
+                                <th style="width:140px">User</th>
+                                <th style="width:110px">Role</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminLogsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Instructor View -->
+        <section id="instructorView" class="view" style="display: none;">
+            <div class="dashboard-header">
+                <h1>Instructor Dashboard</h1>
+                <p>Manage courses and monitor student performance</p>
+            </div>
+
+            <div class="grid">
+                <div class="glass-card">
+                    <h3>Create New Course</h3>
+                    <form onsubmit="handleCreateCourse(event)">
+                        <div class="form-group">
+                            <input type="text" id="courseTitle" placeholder="Course Title" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="courseDesc" placeholder="Description" required>
+                        </div>
+                        <div class="form-group">
+                            <select id="courseCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="Programming">Programming</option>
+                                <option value="Database">Database</option>
+                                <option value="Design">Design</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary">Submit Course</button>
+                    </form>
+                </div>
+
+                <div class="glass-card">
+                    <h3>Your Courses</h3>
+                    <ul class="item-list" id="instructorCourseList"></ul>
+                </div>
+                
+                <div class="glass-card full-width">
+                    <h3 id="perfTitle">Student Performance Tracking</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Student</th><th>Assessment</th><th>Score</th><th>Max</th></tr>
+                        </thead>
+                        <tbody id="instructorPerfTableBody">
+                            <tr><td colspan="4">Select a course to view performance</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="glass-card full-width">
+                    <h3>Student Activity Feed</h3>
+                    <p class="subtitle">Actions taken by students enrolled in your courses</p>
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Time</th><th>Student</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="instructorLogsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Student View -->
+        <section id="studentView" class="view" style="display: none;">
+            <div class="dashboard-header">
+                <h1>Student Portal</h1>
+                <p>Your personalized learning environment</p>
+                <div style="margin-top: 1rem; max-width: 400px; margin-inline: auto;">
+                    <input type="text" id="searchInput" placeholder="AI Search: E.g., 'need help with databases'" onkeyup="handleSearch(event)">
+                </div>
+            </div>
+
+            <div class="grid" id="studentMainGrid">
+                <div class="glass-card full-width recommend-highlight" id="aiRecommendationsContainer">
+                    <h3>🤖 AI Course Suggestions</h3>
+                    <p class="subtitle">Model-based NLP recommendations tailored to your profile and searches</p>
+                    <div class="card-grid" id="studentRecommendations"></div>
+                </div>
+
+                <!-- Search Results Overlay -->
+                <div class="glass-card full-width" id="searchResultsContainer" style="display: none;">
+                    <h3>Search Results</h3>
+                    <div class="card-grid" id="searchResults"></div>
+                    <button class="btn-sm btn-outline" style="margin-top: 1rem;" onclick="clearSearch()">Clear Search</button>
+                </div>
+
+                <div class="glass-card">
+                    <h3>My Enrolled Courses</h3>
+                    <ul class="item-list" id="studentEnrolledList"></ul>
+                </div>
+
+                <div class="glass-card">
+                    <h3>Browse Catalog</h3>
+                    <ul class="item-list" id="studentBrowseList"></ul>
+                </div>
+            </div>
+            
+            <!-- Course Lesson Viewer -->
+            <div id="courseAccessModal" style="display: none; margin-top: 1rem;">
+                <button class="btn-outline" onclick="closeCourseAccess()" style="margin-bottom: 1rem;">← Back to Portal</button>
+                <div class="course-viewer">
+                    <!-- Sidebar: Module List -->
+                    <div class="glass-card module-sidebar">
+                        <div id="sidebarCourseHeader"></div>
+                        <ul class="module-list" id="moduleList"></ul>
+                    </div>
+                    <!-- Main: Lesson Content -->
+                    <div class="glass-card lesson-content-panel">
+                        <div id="lessonContent">
+                            <p style="color: var(--text-muted);">Select a lesson from the left to begin.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
